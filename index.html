@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ConnectHub - Social Media App</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ===== AUTH SCREEN ===== -->
+<div id="authScreen" class="auth-container">
+  <h1 class="logo">✨ ConnectHub</h1>
+
+  <div id="loginBox">
+    <h2>Welcome back</h2>
+    <p class="error-text" id="loginError"></p>
+    <input type="email" id="loginEmail" placeholder="Email" />
+    <input type="password" id="loginPassword" placeholder="Password" />
+    <button onclick="login()">Log In</button>
+    <p class="switch-text">Don't have an account? <span class="link" onclick="showRegister()">Sign up</span></p>
+    <p class="switch-text small">Demo tip: create two accounts in two different browser tabs to try following, liking, and commenting on each other's posts.</p>
+  </div>
+
+  <div id="registerBox" style="display:none;">
+    <h2>Create your account</h2>
+    <p class="error-text" id="registerError"></p>
+    <div class="avatar-upload-wrap">
+      <label for="registerAvatarInput" class="avatar-upload">
+        <img id="registerAvatarPreview" src="" style="display:none;" />
+        <span id="registerAvatarPlaceholder">+</span>
+      </label>
+      <input type="file" id="registerAvatarInput" accept="image/*" style="display:none;" onchange="previewAvatar(event)" />
+    </div>
+    <input type="text" id="registerName" placeholder="Full Name" />
+    <input type="email" id="registerEmail" placeholder="Email" />
+    <input type="password" id="registerPassword" placeholder="Password (min 6 characters)" />
+    <textarea id="registerBio" placeholder="Short bio (optional)" rows="2"></textarea>
+    <button onclick="register()">Sign Up</button>
+    <p class="switch-text">Already have an account? <span class="link" onclick="showLogin()">Log in</span></p>
+  </div>
+</div>
+
+<!-- ===== MAIN APP ===== -->
+<div id="appScreen" style="display:none;">
+
+  <div class="topbar">
+    <h1 class="logo">✨ ConnectHub</h1>
+    <div class="search-wrap">
+      <input type="text" id="searchInput" placeholder="Search people or posts..." oninput="handleSearch()" />
+    </div>
+    <div class="topbar-actions">
+      <button class="icon-btn" id="themeToggleBtn" onclick="toggleTheme()" title="Toggle theme">🌙</button>
+      <button class="icon-btn" onclick="navigateTo('notifications')" title="Notifications">
+        🔔 <span id="notifBadge" class="badge" style="display:none;"></span>
+      </button>
+      <img id="topbarAvatar" class="topbar-avatar" src="" onclick="viewOwnProfile()" title="My profile" />
+    </div>
+  </div>
+
+  <div class="app-body">
+    <div class="sidebar">
+      <div class="nav-item" data-view="feed" onclick="navigateTo('feed')">🏠 <span>Feed</span></div>
+      <div class="nav-item" data-view="explore" onclick="navigateTo('explore')">🔍 <span>Explore</span></div>
+      <div class="nav-item" data-view="notifications" onclick="navigateTo('notifications')">🔔 <span>Notifications</span></div>
+      <div class="nav-item" data-view="profile" onclick="viewOwnProfile()">👤 <span>Profile</span></div>
+      <div class="nav-item logout-item" onclick="logout()">🚪 <span>Logout</span></div>
+    </div>
+
+    <div class="main-content">
+
+      <!-- FEED VIEW -->
+      <div id="view-feed" class="view">
+        <div class="card new-post-form">
+          <textarea id="newPostContent" placeholder="What's on your mind?"></textarea>
+          <div id="newPostImagePreviewWrap" style="display:none;">
+            <img id="newPostImagePreview" class="post-image-preview" />
+            <button class="remove-image-btn" onclick="clearNewPostImage()">✕ Remove image</button>
+          </div>
+          <div class="new-post-actions">
+            <label class="attach-btn">
+              🖼️ Photo
+              <input type="file" accept="image/*" style="display:none;" onchange="handleNewPostImage(event)" />
+            </label>
+            <button onclick="createPost()">Post</button>
+          </div>
+        </div>
+        <div id="feed"></div>
+      </div>
+
+      <!-- EXPLORE VIEW -->
+      <div id="view-explore" class="view" style="display:none;">
+        <h2 class="view-title">Explore</h2>
+        <div id="exploreResults"></div>
+      </div>
+
+      <!-- NOTIFICATIONS VIEW -->
+      <div id="view-notifications" class="view" style="display:none;">
+        <h2 class="view-title">Notifications</h2>
+        <div id="notificationsList"></div>
+      </div>
+
+      <!-- PROFILE VIEW -->
+      <div id="view-profile" class="view" style="display:none;">
+        <div class="profile-header card">
+          <img id="profileAvatar" class="profile-avatar" src="" />
+          <div class="profile-info">
+            <div class="profile-name-row">
+              <h2 id="profileName"></h2>
+              <button id="followBtn" style="display:none;" onclick="toggleFollow()"></button>
+              <button id="editProfileBtn" style="display:none;" onclick="openEditProfile()">Edit Profile</button>
+            </div>
+            <p id="profileBio" class="profile-bio"></p>
+            <div class="profile-stats">
+              <span><strong id="statPosts">0</strong> posts</span>
+              <span><strong id="statFollowers">0</strong> followers</span>
+              <span><strong id="statFollowing">0</strong> following</span>
+            </div>
+          </div>
+        </div>
+        <div id="profilePosts"></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Edit profile modal -->
+<div id="editProfileModal" class="modal-overlay" style="display:none;">
+  <div class="modal">
+    <h2>Edit Profile</h2>
+    <div class="avatar-upload-wrap">
+      <label for="editAvatarInput" class="avatar-upload">
+        <img id="editAvatarPreview" src="" />
+      </label>
+      <input type="file" id="editAvatarInput" accept="image/*" style="display:none;" onchange="previewEditAvatar(event)" />
+    </div>
+    <input type="text" id="editName" placeholder="Full Name" />
+    <textarea id="editBio" placeholder="Bio" rows="3"></textarea>
+    <div class="modal-actions">
+      <button class="secondary" onclick="closeEditProfile()">Cancel</button>
+      <button onclick="saveProfileEdits()">Save</button>
+    </div>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
